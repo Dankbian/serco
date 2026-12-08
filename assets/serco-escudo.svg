@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 720" width="610" height="720">
+  <defs>
+    <clipPath id="pl"><path d="M272,22 L18,128 Q38,300 95,425 L163,368 Q132,280 142,192 Q205,160 272,155 Z"/></clipPath>
+    <clipPath id="v"><path d="M98,488 L190,428 L270,520 Q305,562 340,520 L420,428 L512,488 L305,698 Z"/></clipPath>
+    <clipPath id="c"><circle cx="305" cy="315" r="83"/></clipPath>
+  </defs>
+  <!-- panel izquierdo (gris oscuro) -->
+  <g clip-path="url(#pl)">
+    <rect width="300" height="460" fill="#3a3b3e"/>
+    <polygon points="18,128 272,22 272,155 142,192" fill="#5b5c60"/>
+    <polygon points="18,128 272,22 272,150" fill="#6b6c70"/>
+    <polygon points="18,128 142,192 163,368" fill="#47484c"/>
+    <polygon points="18,128 163,368 95,425 0,425 0,128" fill="#2c2d30"/>
+  </g>
+  <!-- panel derecho (plata) -->
+  <g transform="translate(610,0) scale(-1,1)" clip-path="url(#pl)">
+    <rect width="300" height="460" fill="#d4d5d8"/>
+    <polygon points="18,128 272,22 272,155 142,192" fill="#f4f4f5"/>
+    <polygon points="18,128 272,22 272,150" fill="#ffffff"/>
+    <polygon points="18,128 142,192 163,368" fill="#e6e7e9"/>
+    <polygon points="18,128 163,368 95,425 0,425 0,128" fill="#b9babe"/>
+  </g>
+  <!-- circulo -->
+  <g clip-path="url(#c)">
+    <rect x="200" y="220" width="105" height="200" fill="#D9A23A"/>
+    <rect x="305" y="220" width="105" height="200" fill="#F0BC52"/>
+  </g>
+  <!-- V -->
+  <g clip-path="url(#v)">
+    <rect x="90" y="420" width="430" height="290" fill="#E3AD45"/>
+    <polygon points="90,488 190,428 305,698 90,698" fill="#F2C25A"/>
+    <polygon points="190,428 305,545 305,698" fill="#D49A33"/>
+    <polygon points="420,428 305,545 305,698" fill="#E8B54C"/>
+    <polygon points="520,488 420,428 305,698 520,698" fill="#C88E2C"/>
+  </g>
+</svg>
