@@ -129,11 +129,79 @@
     v.style.setProperty('--mx', (e.clientX - r.left) + 'px'); v.style.setProperty('--my', (e.clientY - r.top) + 'px');
   }));
 
-  /* mapa: resaltar ciudades */
-  document.querySelectorAll('.chips li[data-city]').forEach(li => {
-    const node = document.querySelector(`.city[data-city="${li.dataset.city}"]`);
-    if (!node) return;
-    li.addEventListener('mouseenter', () => node.classList.add('hl'));
-    li.addEventListener('mouseleave', () => node.classList.remove('hl'));
-  });
+  /* mapa: tarjeta de cobertura por sede */
+  const mapBox = document.getElementById('mapBox');
+  if (mapBox) {
+    const SEDES = {
+      nl:  { tag: 'NUEVO LEÓN', name: 'San Pedro Garza García', side: 'left',
+             cities: ['San Pedro Garza García', 'Monterrey', 'Guadalupe', 'Apodaca', 'Santa Catarina'] },
+      ver: { tag: 'VERACRUZ · SEDE PRINCIPAL', name: 'Xalapa', side: 'left',
+             cities: ['Xalapa', 'Veracruz Puerto', 'Córdoba', 'Orizaba', 'Coatzacoalcos'] }
+    };
+    const card = document.createElement('div');
+    card.className = 'cov'; card.setAttribute('role', 'dialog');
+    mapBox.appendChild(card);
+    let current = null, pinned = false, hideT;
+    const cityNode = n => mapBox.querySelector(`.city[data-city="${n}"]`);
+    const setHL = (key, on) => SEDES[key].cities.forEach(n => cityNode(n)?.classList.toggle('hl', on));
+    function open(key, pin) {
+      clearTimeout(hideT);
+      if (current && current !== key) close(true);
+      const s = SEDES[key], node = mapBox.querySelector(`.node[data-sede="${key}"]`);
+      card.innerHTML = `<small>${s.tag}</small><h4>${s.name}</h4><ul>${s.cities.map((n, i) =>
+        `<li data-city="${n}" class="${i ? '' : 'main'}">${n}${i ? '' : '<em>SEDE</em>'}</li>`).join('')}</ul>`;
+      card.querySelectorAll('li').forEach(li => {
+        li.addEventListener('mouseenter', () => cityNode(li.dataset.city)?.classList.add('pick'));
+        li.addEventListener('mouseleave', () => cityNode(li.dataset.city)?.classList.remove('pick'));
+      });
+      const narrow = mapBox.offsetWidth < 560;
+      card.classList.toggle('below', narrow);
+      if (narrow) { card.style.left = card.style.top = ''; }
+      else {
+        const b = mapBox.getBoundingClientRect(), r = node.querySelector('.core').getBoundingClientRect();
+      const cx = r.left + r.width / 2 - b.left, cy = r.top + r.height / 2 - b.top;
+      const w = card.offsetWidth, hgt = card.offsetHeight, gap = 22;
+      let x = s.side === 'left' ? cx - w - gap : cx + gap, y = s.up ? cy - hgt + gap : cy + gap * .6;
+      if (x < 0) x = Math.min(cx + gap, b.width - w);
+      x = Math.max(0, Math.min(x, b.width - w));
+      y = Math.max(0, Math.min(y, b.height - hgt));
+      card.style.left = x + 'px'; card.style.top = y + 'px';
+      card.style.transformOrigin = (s.up ? 'bottom ' : 'top ') + (s.side === 'left' ? 'right' : 'left');
+      }
+      mapBox.querySelectorAll('.node').forEach(n => n.classList.toggle('open', n === node));
+      document.querySelectorAll('.sede[data-sede]').forEach(el => el.classList.toggle('on', el.dataset.sede === key));
+      setHL(key, true); card.classList.add('show');
+      current = key; pinned = !!pin;
+    }
+    function close(now) {
+      if (!current) return;
+      const k = current;
+      const run = () => { card.classList.remove('show'); setHL(k, false);
+        mapBox.querySelectorAll('.node').forEach(n => n.classList.remove('open'));
+        document.querySelectorAll('.sede.on').forEach(el => el.classList.remove('on'));
+        if (current === k) { current = null; pinned = false; } };
+      now ? run() : (hideT = setTimeout(run, 220));
+    }
+    const hoverable = matchMedia('(hover:hover)').matches;
+    mapBox.querySelectorAll('.node[data-sede]').forEach(node => {
+      const key = node.dataset.sede;
+      if (hoverable) {
+        node.addEventListener('mouseenter', () => { if (!pinned) open(key); });
+        node.addEventListener('mouseleave', () => { if (!pinned) close(); });
+      }
+      node.addEventListener('click', e => { e.stopPropagation();
+        (current === key && pinned) ? close(true) : open(key, true); });
+      node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); node.dispatchEvent(new MouseEvent('click')); } });
+    });
+    card.addEventListener('mouseenter', () => clearTimeout(hideT));
+    card.addEventListener('mouseleave', () => { if (!pinned) close(); });
+    card.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => close(true));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
+    if (hoverable) document.querySelectorAll('.sede[data-sede]').forEach(el => {
+      el.addEventListener('mouseenter', () => { if (!pinned) open(el.dataset.sede); });
+      el.addEventListener('mouseleave', () => { if (!pinned) close(); });
+    });
+    addEventListener('resize', () => close(true));
+  }
 })();
